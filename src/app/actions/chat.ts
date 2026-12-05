@@ -3,7 +3,7 @@
 import { prisma } from "@/lib/prisma";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { pusherServer } from "@/lib/pusher";
+import { getPusherServer } from "@/lib/pusher";
 
 /**
  * 프론트엔드에서 브라우저 WebCrypto(AES-GCM 등)로 이미 난독화한
@@ -29,7 +29,7 @@ export async function sendEncryptedMessage(receiverId: string, encryptedBlob: st
   const channelName = `private-chat-${[senderId, receiverId].sort().join("-")}`;
   
   // 3. 접속 중인 채팅방 유저들에게 "new-message" 이벤트 발송 (Pusher Webhook)
-  await pusherServer.trigger(channelName, "new-message", {
+  await getPusherServer().trigger(channelName, "new-message", {
     id: msg.id,
     senderId,
     receiverId,
